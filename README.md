@@ -1,5 +1,7 @@
 # Xcloud · Linux desktops in your browser
 
+**Oracle Cloud ARM hosts** — Follow the [native Debian XFCE setup](oracle/README.md) for container desktops. The QEMU instructions below apply to x86 hosts.
+
 Xcloud runs a Linux virtual machine on a host computer and streams its screen to your browser. You can use a mouse and keyboard, leave the console, and return to the same desktop later. Each desktop has its own persistent virtual disk.
 
 ![Xcloud desktop library with running and stopped machines](docs/workspace.png)

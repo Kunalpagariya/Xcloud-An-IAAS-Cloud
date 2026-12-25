@@ -59,5 +59,9 @@ class Containers(Machines):
         await super().stop(mid)
 
     async def remove(self, mid):
-        if await command("volume", "rm", "--ignore", "xcloud-" + mid):
+        name = "xcloud-" + mid
+        status = await command("volume", "exists", name)
+        if status == 1:
+            return
+        if status or await command("volume", "rm", name):
             raise web.HTTPConflict(text="Could not remove the private home volume")
