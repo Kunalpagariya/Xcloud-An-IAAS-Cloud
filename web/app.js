@@ -170,7 +170,7 @@ function render() {
   if (!cards.children.length) {
     const ready = state.ready && Object.keys(state.images).length;
     const message = !state.ready
-      ? "QEMU is missing on this host."
+      ? "The desktop runtime is missing on this host."
       : !ready
         ? "No desktop images installed."
         : "Choose an OS and size to launch your first desktop.";

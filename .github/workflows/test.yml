@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - run: |
@@ -18,3 +18,17 @@ jobs:
           sh setup-client.sh
           node --check web/app.js
           .venv/bin/python -m unittest -v
+  arm-desktop:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y podman python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          podman build -t localhost/xcloud-xfce:1 oracle
+          PYTHONPATH=. .venv/bin/python oracle/check.py

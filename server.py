@@ -14,7 +14,8 @@ from aiohttp import web, WSMsgType
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-from machines import Machines, SIZES
+from machines import Machines
+from containers import Containers
 
 ROOT = Path(__file__).resolve().parent
 TTL = 8 * 3600
@@ -43,7 +44,7 @@ class Cloud:
     def __init__(self, state, images, origin):
         self.origin = origin
         self.db = database(state)
-        self.vm = Machines(state, images)
+        self.vm = (Containers if os.getenv("XCLOUD_BACKEND") == "podman" else Machines)(state, images)
         self.attempts = {}
         self.auth_slots = asyncio.Semaphore(2)
         self.dummy = HASH.hash(secrets.token_hex(32))
@@ -144,7 +145,7 @@ async def inventory(req):
     c = req.config_dict[CLOUD]
     rows = c.db.execute("SELECT * FROM machines WHERE owner=? ORDER BY created DESC",
                         (req["user"],))
-    return web.json_response(dict(user=req["user"], ready=c.vm.ready(), sizes=SIZES,
+    return web.json_response(dict(user=req["user"], ready=c.vm.ready(), sizes=c.vm.sizes,
                                   images=c.vm.catalog(), desktops=[c.describe(r) for r in rows]))
 
 
@@ -156,7 +157,7 @@ async def create(req):
     image, size = data.get("image"), data.get("size")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}", name):
         raise web.HTTPBadRequest(text="Use 1–40 letters, numbers, spaces, dots, underscores or dashes.")
-    if image not in c.vm.catalog() or size not in SIZES:
+    if image not in c.vm.catalog() or size not in c.vm.sizes:
         raise web.HTTPBadRequest(text="Choose an available OS and size")
     async with c.vm.lock:
         user = c.identity(req)
@@ -173,7 +174,7 @@ async def create(req):
             await c.vm.start(row)
         except Exception:
             await c.vm.stop(mid)
-            c.vm.disk(mid).unlink(missing_ok=True)
+            await c.vm.remove(mid)
             c.db.execute("DELETE FROM machines WHERE id=?", (mid,))
             raise
         return web.json_response(c.describe(row), status=201)
@@ -198,7 +199,7 @@ async def destroy(req):
         mid = c.owned(req)["id"]
         if c.vm.running(mid):
             raise web.HTTPConflict(text="Shut down the desktop first")
-        c.vm.disk(mid).unlink(missing_ok=True)
+        await c.vm.remove(mid)
         c.db.execute("DELETE FROM machines WHERE id=?", (mid,))
         return web.json_response({})
 
@@ -213,7 +214,7 @@ async def console(req):
     if not c.vm.running(mid):
         raise web.HTTPConflict(text="Desktop is stopped")
     try:
-        reader, writer = await asyncio.open_unix_connection(str(c.vm.socket(mid)))
+        reader, writer, relay = await c.vm.connect(mid)
     except OSError:
         raise web.HTTPBadGateway(text="Console unavailable")
 
@@ -249,6 +250,12 @@ async def console(req):
         await asyncio.gather(*tasks, return_exceptions=True)
         c.sockets.pop(ws, None)
         writer.close()
+        if relay is not None:
+            try:
+                await asyncio.wait_for(relay.wait(), 2)
+            except asyncio.TimeoutError:
+                relay.kill()
+                await relay.wait()
         if ws.prepared:
             await ws.close()
     return ws
@@ -287,6 +294,8 @@ def application(state, images, origin):
 if __name__ == "__main__":
     os.umask(0o077)
     state = ROOT / "state"
+    if os.getenv("XCLOUD_BACKEND") == "podman":
+        state = state / "podman"
     if len(sys.argv) == 3 and sys.argv[1] == "add-user":
         user = sys.argv[2]
         if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,32}", user):

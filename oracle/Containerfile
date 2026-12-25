@@ -1,0 +1,12 @@
+FROM docker.io/library/debian:bookworm-slim
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    xfce4 xfce4-terminal mousepad dbus-x11 tigervnc-standalone-server \
+    x11-utils fonts-dejavu-core socat procps \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m -u 1000 -s /bin/bash desktop \
+    && mkdir -p /tmp/.X11-unix && chmod 1777 /tmp/.X11-unix
+COPY start.sh /usr/local/bin/start-desktop
+USER desktop
+WORKDIR /home/desktop
+ENV DISPLAY=:1 HOME=/home/desktop XDG_RUNTIME_DIR=/tmp/runtime-desktop
+ENTRYPOINT ["/bin/sh", "/usr/local/bin/start-desktop"]

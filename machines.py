@@ -10,6 +10,15 @@ SIZES = {"standard": (2, 2048), "performance": (4, 4096)}
 
 
 class Machines:
+    sizes = SIZES
+
+    async def connect(self, mid):
+        reader, writer = await asyncio.open_unix_connection(str(self.socket(mid)))
+        return reader, writer, None
+
+    async def remove(self, mid):
+        self.disk(mid).unlink(missing_ok=True)
+
     def __init__(self, state, images):
         self.state = state.resolve()
         self.images = images.resolve()
