@@ -1,0 +1,20 @@
+name: Browser desktop tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-utils
+          python3 -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+          sh setup-client.sh
+          node --check web/app.js
+          .venv/bin/python -m unittest -v

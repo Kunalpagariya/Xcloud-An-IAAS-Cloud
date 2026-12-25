@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Xcloud · Browser desktops</title>
+    <link rel="stylesheet" href="/web/style.css" />
+    <link rel="icon" href="/web/logo.svg" />
+    <script type="module" src="/web/app.js"></script>
+  </head>
+  <body>
+    <section id="signin" hidden>
+      <div class="scene">
+        <div class="brand"><img src="/web/logo.svg" alt="" />Xcloud</div>
+        <div>
+          <small>PERSONAL CLOUD COMPUTING</small>
+          <h1>Your desktop.<br />Any browser.</h1>
+        </div>
+      </div>
+      <div class="login">
+        <form id="credentials">
+          <div class="brand"><img src="/web/logo.svg" alt="" />Xcloud</div>
+          <h2>Welcome back</h2>
+          <p>Sign in to access your cloud desktops.</p>
+          <label
+            >Username<input
+              name="user"
+              autocomplete="username"
+              required
+              placeholder="Your username"
+          /></label>
+          <label
+            >Password<input
+              name="password"
+              type="password"
+              required
+              autocomplete="current-password"
+              placeholder="Your password"
+          /></label>
+          <button class="primary">Sign in <i data-icon="arrow"></i></button>
+          <p class="foot">Need an account? Contact your host administrator.</p>
+        </form>
+      </div>
+    </section>
+    <section id="dashboard" hidden>
+      <header>
+        <nav>
+          <div class="brand"><img src="/web/logo.svg" alt="" />Xcloud</div>
+          <span class="divider"></span><b class="navlabel">Workspace</b>
+          <button id="help"><i data-icon="help"></i>Guide</button>
+          <div class="avatar"></div>
+          <b id="username"></b
+          ><button id="logout" aria-label="Sign out" title="Sign out">
+            <i data-icon="logout"></i>
+          </button>
+        </nav>
+      </header>
+      <main>
+        <div class="hero">
+          <small>WORKSPACE OVERVIEW</small>
+          <h1>My desktops</h1>
+          <div id="summary"></div>
+        </div>
+        <div class="tools">
+          <div id="filters">
+            <button data-filter="all" class="selected">All</button
+            ><button data-filter="running">Running</button
+            ><button data-filter="stopped">Stopped</button>
+          </div>
+          <button id="refresh" title="Refresh" aria-label="Refresh">
+            <i data-icon="refresh"></i></button
+          ><button class="primary" id="new">
+            <i data-icon="plus"></i>New desktop
+          </button>
+        </div>
+        <div id="cards"></div>
+      </main>
+    </section>
+    <dialog id="creator">
+      <form id="launch">
+        <div class="row">
+          <h2>New desktop</h2>
+          <button type="button" data-close aria-label="Close">✕</button>
+        </div>
+        <p>Choose a system and the resources it can use.</p>
+        <label
+          >Desktop name<input
+            name="name"
+            maxlength="40"
+            required
+            placeholder="e.g. Design studio"
+        /></label>
+        <fieldset>
+          <legend>Operating system</legend>
+          <div id="images"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Resources</legend>
+          <div id="sizes"></div>
+        </fieldset>
+        <div class="note">
+          <i data-icon="drive"></i>Changes stay on your private disk after
+          shutdown.
+        </div>
+        <button class="primary">
+          Create &amp; open <i data-icon="arrow"></i>
+        </button>
+      </form>
+    </dialog>
+    <dialog id="guide">
+      <div class="row">
+        <h2>Quick guide</h2>
+        <button data-close aria-label="Close">✕</button>
+      </div>
+      <h3>01 &nbsp; Create a desktop</h3>
+      <p>
+        Choose New desktop, pick a system and size, then create it. If no
+        systems appear, ask your administrator to install a desktop image and
+        QEMU.
+      </p>
+      <h3>02 &nbsp; Work in the browser</h3>
+      <p>
+        Click inside the screen to send keystrokes. Use the guest account
+        supplied by your administrator. The desktop runs offline by default.
+      </p>
+      <h3>03 &nbsp; Finish safely</h3>
+      <p>
+        Save your work and shut down from the guest OS. Leaving the console or
+        signing out keeps the machine running. Force off can lose unsaved work.
+      </p>
+      <button class="primary" data-close>Got it</button>
+    </dialog>
+    <section id="viewer" hidden>
+      <div class="bar">
+        <button id="back"><i data-icon="back"></i>Desktops</button
+        ><strong id="title"></strong
+        ><span id="connection" role="status"></span>
+        <button id="cad">Ctrl Alt Del</button
+        ><button id="full" aria-label="Toggle fullscreen" title="Fullscreen">
+          <i data-icon="full"></i>
+        </button>
+      </div>
+      <div id="screen"></div>
+      <button id="retry" class="primary" hidden>Reconnect</button>
+    </section>
+    <div role="alert" id="notice" hidden></div>
+  </body>
+</html>
